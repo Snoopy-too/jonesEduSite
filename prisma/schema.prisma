@@ -1,0 +1,186 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Admin/Teacher Users
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  role          Role      @default(TEACHER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  activities Activity[]
+  accounts   Account[]
+  sessions   Session[]
+
+  @@map("users")
+}
+
+enum Role {
+  TEACHER
+  ADMIN
+}
+
+// NextAuth models
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+  @@map("verification_tokens")
+}
+
+// Activity Types
+enum ActivityType {
+  MULTIPLE_CHOICE
+  FILL_IN_BLANKS
+  MATCHING
+  FLASHCARDS
+  LISTENING
+  SPEAKING
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+// Main Activity Model
+model Activity {
+  id          String       @id @default(cuid())
+  title       String
+  slug        String       @unique
+  description String?
+  type        ActivityType
+  difficulty  Difficulty   @default(MEDIUM)
+
+  // Content stored as JSON (flexible per activity type)
+  content     Json
+
+  // Publishing
+  published   Boolean      @default(false)
+  featured    Boolean      @default(false)
+  publishedAt DateTime?
+
+  // Relations
+  createdBy   User         @relation(fields: [userId], references: [id])
+  userId      String
+
+  // Categories and Tags
+  categories  Category[]
+  tags        Tag[]
+  media       Media[]
+
+  // Analytics
+  viewCount   Int          @default(0)
+  playCount   Int          @default(0)
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([slug])
+  @@index([published])
+  @@index([type])
+  @@index([userId])
+  @@map("activities")
+}
+
+// Categories (e.g., Vocabulary, Grammar, Listening)
+model Category {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  slug        String     @unique
+  description String?
+
+  activities  Activity[]
+
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@map("categories")
+}
+
+// Tags (e.g., "Present Tense", "Food", "A1 Level")
+model Tag {
+  id         String     @id @default(cuid())
+  name       String     @unique
+  slug       String     @unique
+
+  activities Activity[]
+
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@map("tags")
+}
+
+// Media Library (images, audio files)
+model Media {
+  id          String     @id @default(cuid())
+  filename    String
+  url         String
+  type        MediaType
+  size        Int
+  mimeType    String
+
+  activities  Activity[]
+
+  uploadedBy  String
+  createdAt   DateTime   @default(now())
+
+  @@map("media")
+}
+
+enum MediaType {
+  IMAGE
+  AUDIO
+  VIDEO
+}
