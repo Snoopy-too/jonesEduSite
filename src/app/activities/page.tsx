@@ -79,6 +79,7 @@ export default async function ActivitiesPage() {
                       FILL_IN_BLANKS: "bg-blue-400",
                       MATCHING: "bg-purple-400",
                       FLASHCARDS: "bg-orange-400",
+                      WORD_SCRAMBLE: "bg-yellow-400",
                       LISTENING: "bg-green-400",
                       SPEAKING: "bg-red-400",
                     }
@@ -86,8 +87,9 @@ export default async function ActivitiesPage() {
                     const icons = {
                       MULTIPLE_CHOICE: "quiz",
                       FILL_IN_BLANKS: "edit_note",
-                      MATCHING: "shuffle",
+                      MATCHING: "compare_arrows",
                       FLASHCARDS: "style",
+                      WORD_SCRAMBLE: "shuffle",
                       LISTENING: "headphones",
                       SPEAKING: "mic",
                     }

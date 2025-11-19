@@ -21,9 +21,11 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  activities Activity[]
-  accounts   Account[]
-  sessions   Session[]
+  activities  Activity[]
+  accounts    Account[]
+  sessions    Session[]
+  classes     Class[]
+  collections Collection[]
 
   @@map("users")
 }
@@ -83,6 +85,7 @@ enum ActivityType {
   FILL_IN_BLANKS
   MATCHING
   FLASHCARDS
+  WORD_SCRAMBLE
   LISTENING
   SPEAKING
 }
@@ -122,6 +125,11 @@ model Activity {
   // Analytics
   viewCount   Int          @default(0)
   playCount   Int          @default(0)
+
+  // New relations
+  assignments     Assignment[]
+  progress        ActivityProgress[]
+  collectionItems CollectionItem[]
 
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
@@ -183,4 +191,238 @@ enum MediaType {
   IMAGE
   AUDIO
   VIDEO
+}
+
+// ==========================================
+// STUDENT & CLASSROOM SYSTEM
+// ==========================================
+
+// Student accounts (separate from teachers)
+model Student {
+  id            String    @id @default(cuid())
+  username      String    @unique
+  displayName   String
+  avatar        String    @default("fox") // avatar identifier
+  pin           String    // simple 4-digit PIN for young learners
+
+  // Gamification
+  totalXp       Int       @default(0)
+  level         Int       @default(1)
+  streak        Int       @default(0)
+  lastActiveAt  DateTime?
+
+  // Relations
+  classes       ClassEnrollment[]
+  progress      ActivityProgress[]
+  achievements  StudentAchievement[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("students")
+}
+
+// Classroom model
+model Class {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  joinCode    String    @unique // 6-character code for students to join
+  gradeLevel  String?   // e.g., "Grade 3", "Ages 7-9"
+
+  // Relations
+  teacher     User      @relation(fields: [teacherId], references: [id])
+  teacherId   String
+  students    ClassEnrollment[]
+  assignments Assignment[]
+
+  isArchived  Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("classes")
+}
+
+// Many-to-many relationship between students and classes
+model ClassEnrollment {
+  id        String   @id @default(cuid())
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  studentId String
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  classId   String
+
+  joinedAt  DateTime @default(now())
+
+  @@unique([studentId, classId])
+  @@map("class_enrollments")
+}
+
+// ==========================================
+// ASSIGNMENTS & PROGRESS TRACKING
+// ==========================================
+
+// Assignments connect activities to classes
+model Assignment {
+  id          String    @id @default(cuid())
+  activity    Activity  @relation(fields: [activityId], references: [id])
+  activityId  String
+  class       Class     @relation(fields: [classId], references: [id])
+  classId     String
+
+  // Assignment settings
+  dueDate     DateTime?
+  availableFrom DateTime @default(now())
+  isRequired  Boolean   @default(true)
+  maxAttempts Int?      // null = unlimited
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([activityId, classId])
+  @@map("assignments")
+}
+
+// Track individual student progress on activities
+model ActivityProgress {
+  id          String    @id @default(cuid())
+  student     Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  studentId   String
+  activity    Activity  @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  activityId  String
+
+  // Progress data
+  score       Int       // points earned
+  maxScore    Int       // maximum possible points
+  percentage  Float     // calculated percentage
+  timeSpent   Int       @default(0) // seconds
+  attempts    Int       @default(1)
+
+  // Status
+  isCompleted Boolean   @default(false)
+  completedAt DateTime?
+
+  // XP earned for this activity
+  xpEarned    Int       @default(0)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([studentId, activityId])
+  @@index([studentId])
+  @@index([activityId])
+  @@map("activity_progress")
+}
+
+// ==========================================
+// GAMIFICATION SYSTEM
+// ==========================================
+
+// Achievement definitions
+model Achievement {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String
+  icon        String    // icon identifier
+  category    AchievementCategory
+
+  // Requirements (stored as JSON for flexibility)
+  requirement Json      // e.g., {"type": "streak", "value": 7}
+  xpReward    Int       @default(50)
+
+  // Display
+  isSecret    Boolean   @default(false)
+  sortOrder   Int       @default(0)
+
+  students    StudentAchievement[]
+
+  createdAt   DateTime  @default(now())
+
+  @@map("achievements")
+}
+
+enum AchievementCategory {
+  STARTER     // first-time achievements
+  STREAK      // consistency achievements
+  MASTERY     // skill-based achievements
+  EXPLORER    // variety achievements
+  SOCIAL      // collaboration achievements
+  SPECIAL     // seasonal/event achievements
+}
+
+// Junction table for student achievements
+model StudentAchievement {
+  id            String      @id @default(cuid())
+  student       Student     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  studentId     String
+  achievement   Achievement @relation(fields: [achievementId], references: [id])
+  achievementId String
+
+  earnedAt      DateTime    @default(now())
+
+  @@unique([studentId, achievementId])
+  @@map("student_achievements")
+}
+
+// Leaderboard entries (cached for performance)
+model LeaderboardEntry {
+  id          String    @id @default(cuid())
+  studentId   String
+  studentName String
+  classId     String?   // null for global leaderboard
+
+  weeklyXp    Int       @default(0)
+  monthlyXp   Int       @default(0)
+  totalXp     Int       @default(0)
+
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([studentId, classId])
+  @@index([classId, weeklyXp])
+  @@index([classId, monthlyXp])
+  @@map("leaderboard_entries")
+}
+
+// ==========================================
+// ACTIVITY COLLECTIONS
+// ==========================================
+
+// Group activities into learning paths/units
+model Collection {
+  id          String    @id @default(cuid())
+  title       String
+  slug        String    @unique
+  description String?
+  coverImage  String?
+
+  // Metadata
+  gradeLevel  String?   // Target audience
+  cefrLevel   String?   // A1, A2, B1, etc.
+
+  // Relations
+  items       CollectionItem[]
+  createdBy   User      @relation(fields: [userId], references: [id])
+  userId      String
+
+  isPublished Boolean   @default(false)
+  sortOrder   Int       @default(0)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("collections")
+}
+
+// Activities within a collection
+model CollectionItem {
+  id           String     @id @default(cuid())
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  collectionId String
+  activity     Activity   @relation(fields: [activityId], references: [id])
+  activityId   String
+
+  sortOrder    Int        @default(0)
+  isRequired   Boolean    @default(true)
+
+  @@unique([collectionId, activityId])
+  @@map("collection_items")
 }

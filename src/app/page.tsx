@@ -23,11 +23,18 @@ export default function Home() {
               </div>
               <div className="flex gap-2">
                 <Link
+                  href="/play"
+                  className="flex cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 bg-primary text-[#112111] gap-2 text-sm font-bold leading-normal tracking-[0.015em] px-4 hover:bg-primary/90 transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[20px]">person</span>
+                  <span className="hidden sm:inline">Student</span>
+                </Link>
+                <Link
                   href="/admin"
-                  className="flex max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 bg-[#244724] text-white gap-2 text-sm font-bold leading-normal tracking-[0.015em] min-w-0 px-4 hover:bg-[#2d5a2d] transition-colors"
+                  className="flex cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 bg-[#244724] text-white gap-2 text-sm font-bold leading-normal tracking-[0.015em] px-4 hover:bg-[#2d5a2d] transition-colors"
                 >
                   <span className="material-symbols-outlined text-white text-[20px]">school</span>
-                  <span className="hidden sm:inline">Teacher Login</span>
+                  <span className="hidden sm:inline">Teacher</span>
                 </Link>
               </div>
             </header>
@@ -76,44 +83,53 @@ export default function Home() {
                     </div>
                   </Link>
 
-                  <div className="flex flex-col items-center gap-4 p-6 bg-[#244724]/50 border-2 border-[#346534]/50 rounded-xl opacity-60">
-                    <div className="flex items-center justify-center size-20 bg-blue-400 rounded-lg text-[#112111]">
-                      <span className="material-symbols-outlined text-5xl">edit_note</span>
+                  <Link href="/activities">
+                    <div className="flex flex-col items-center gap-4 p-6 bg-[#244724]/80 border-2 border-transparent hover:border-primary rounded-xl cursor-pointer transition-all duration-300 transform hover:-translate-y-1">
+                      <div className="flex items-center justify-center size-20 bg-blue-400 rounded-lg text-[#112111]">
+                        <span className="material-symbols-outlined text-5xl">edit_note</span>
+                      </div>
+                      <div className="text-center">
+                        <h3 className="text-white text-lg font-bold mb-1">Fill in the Blanks</h3>
+                        <p className="text-white/70 text-sm">Complete sentences and learn</p>
+                      </div>
                     </div>
-                    <div className="text-center">
-                      <h3 className="text-white text-lg font-bold mb-1">Fill in the Blanks</h3>
-                      <p className="text-white/70 text-sm">Complete sentences and learn</p>
-                      <span className="inline-block mt-2 px-3 py-1 bg-yellow-500/20 text-yellow-300 text-xs rounded-full">
-                        Coming Soon
-                      </span>
-                    </div>
-                  </div>
+                  </Link>
 
-                  <div className="flex flex-col items-center gap-4 p-6 bg-[#244724]/50 border-2 border-[#346534]/50 rounded-xl opacity-60">
-                    <div className="flex items-center justify-center size-20 bg-purple-400 rounded-lg text-[#112111]">
-                      <span className="material-symbols-outlined text-5xl">shuffle</span>
+                  <Link href="/activities">
+                    <div className="flex flex-col items-center gap-4 p-6 bg-[#244724]/80 border-2 border-transparent hover:border-primary rounded-xl cursor-pointer transition-all duration-300 transform hover:-translate-y-1">
+                      <div className="flex items-center justify-center size-20 bg-purple-400 rounded-lg text-[#112111]">
+                        <span className="material-symbols-outlined text-5xl">compare_arrows</span>
+                      </div>
+                      <div className="text-center">
+                        <h3 className="text-white text-lg font-bold mb-1">Matching Games</h3>
+                        <p className="text-white/70 text-sm">Match words with meanings</p>
+                      </div>
                     </div>
-                    <div className="text-center">
-                      <h3 className="text-white text-lg font-bold mb-1">Matching Games</h3>
-                      <p className="text-white/70 text-sm">Match words with pictures</p>
-                      <span className="inline-block mt-2 px-3 py-1 bg-yellow-500/20 text-yellow-300 text-xs rounded-full">
-                        Coming Soon
-                      </span>
-                    </div>
-                  </div>
+                  </Link>
 
-                  <div className="flex flex-col items-center gap-4 p-6 bg-[#244724]/50 border-2 border-[#346534]/50 rounded-xl opacity-60">
-                    <div className="flex items-center justify-center size-20 bg-orange-400 rounded-lg text-[#112111]">
-                      <span className="material-symbols-outlined text-5xl">style</span>
+                  <Link href="/activities">
+                    <div className="flex flex-col items-center gap-4 p-6 bg-[#244724]/80 border-2 border-transparent hover:border-primary rounded-xl cursor-pointer transition-all duration-300 transform hover:-translate-y-1">
+                      <div className="flex items-center justify-center size-20 bg-orange-400 rounded-lg text-[#112111]">
+                        <span className="material-symbols-outlined text-5xl">style</span>
+                      </div>
+                      <div className="text-center">
+                        <h3 className="text-white text-lg font-bold mb-1">Flashcards</h3>
+                        <p className="text-white/70 text-sm">Study vocabulary with cards</p>
+                      </div>
                     </div>
-                    <div className="text-center">
-                      <h3 className="text-white text-lg font-bold mb-1">Flashcards</h3>
-                      <p className="text-white/70 text-sm">Study vocabulary with cards</p>
-                      <span className="inline-block mt-2 px-3 py-1 bg-yellow-500/20 text-yellow-300 text-xs rounded-full">
-                        Coming Soon
-                      </span>
+                  </Link>
+
+                  <Link href="/activities">
+                    <div className="flex flex-col items-center gap-4 p-6 bg-[#244724]/80 border-2 border-transparent hover:border-primary rounded-xl cursor-pointer transition-all duration-300 transform hover:-translate-y-1">
+                      <div className="flex items-center justify-center size-20 bg-yellow-400 rounded-lg text-[#112111]">
+                        <span className="material-symbols-outlined text-5xl">shuffle</span>
+                      </div>
+                      <div className="text-center">
+                        <h3 className="text-white text-lg font-bold mb-1">Word Scramble</h3>
+                        <p className="text-white/70 text-sm">Unscramble letters to form words</p>
+                      </div>
                     </div>
-                  </div>
+                  </Link>
 
                   <div className="flex flex-col items-center gap-4 p-6 bg-[#244724]/50 border-2 border-[#346534]/50 rounded-xl opacity-60">
                     <div className="flex items-center justify-center size-20 bg-green-400 rounded-lg text-[#112111]">
@@ -122,19 +138,6 @@ export default function Home() {
                     <div className="text-center">
                       <h3 className="text-white text-lg font-bold mb-1">Listening Practice</h3>
                       <p className="text-white/70 text-sm">Improve your listening skills</p>
-                      <span className="inline-block mt-2 px-3 py-1 bg-yellow-500/20 text-yellow-300 text-xs rounded-full">
-                        Coming Soon
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col items-center gap-4 p-6 bg-[#244724]/50 border-2 border-[#346534]/50 rounded-xl opacity-60">
-                    <div className="flex items-center justify-center size-20 bg-red-400 rounded-lg text-[#112111]">
-                      <span className="material-symbols-outlined text-5xl">mic</span>
-                    </div>
-                    <div className="text-center">
-                      <h3 className="text-white text-lg font-bold mb-1">Speaking Practice</h3>
-                      <p className="text-white/70 text-sm">Practice your pronunciation</p>
                       <span className="inline-block mt-2 px-3 py-1 bg-yellow-500/20 text-yellow-300 text-xs rounded-full">
                         Coming Soon
                       </span>

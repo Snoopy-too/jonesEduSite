@@ -2,6 +2,10 @@ import { prisma } from "@/lib/prisma"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import MultipleChoicePlayer from "@/components/activities/MultipleChoicePlayer"
+import FillInBlanksPlayer from "@/components/activities/FillInBlanksPlayer"
+import MatchingPlayer from "@/components/activities/MatchingPlayer"
+import FlashcardsPlayer from "@/components/activities/FlashcardsPlayer"
+import WordScramblePlayer from "@/components/activities/WordScramblePlayer"
 
 export default async function ActivityPlayerPage({
   params,
@@ -33,6 +37,7 @@ export default async function ActivityPlayerPage({
     FILL_IN_BLANKS: "bg-blue-400",
     MATCHING: "bg-purple-400",
     FLASHCARDS: "bg-orange-400",
+    WORD_SCRAMBLE: "bg-yellow-400",
     LISTENING: "bg-green-400",
     SPEAKING: "bg-red-400",
   }
@@ -40,8 +45,9 @@ export default async function ActivityPlayerPage({
   const icons = {
     MULTIPLE_CHOICE: "quiz",
     FILL_IN_BLANKS: "edit_note",
-    MATCHING: "shuffle",
+    MATCHING: "compare_arrows",
     FLASHCARDS: "style",
+    WORD_SCRAMBLE: "shuffle",
     LISTENING: "headphones",
     SPEAKING: "mic",
   }
@@ -131,14 +137,30 @@ export default async function ActivityPlayerPage({
                 <MultipleChoicePlayer content={activity.content as any} activityId={activity.id} />
               )}
 
-              {activity.type !== "MULTIPLE_CHOICE" && (
+              {activity.type === "FILL_IN_BLANKS" && (
+                <FillInBlanksPlayer content={activity.content as any} activityId={activity.id} />
+              )}
+
+              {activity.type === "MATCHING" && (
+                <MatchingPlayer content={activity.content as any} activityId={activity.id} />
+              )}
+
+              {activity.type === "FLASHCARDS" && (
+                <FlashcardsPlayer content={activity.content as any} activityId={activity.id} />
+              )}
+
+              {activity.type === "WORD_SCRAMBLE" && (
+                <WordScramblePlayer content={activity.content as any} activityId={activity.id} />
+              )}
+
+              {!["MULTIPLE_CHOICE", "FILL_IN_BLANKS", "MATCHING", "FLASHCARDS", "WORD_SCRAMBLE"].includes(activity.type) && (
                 <div className="flex flex-col items-center gap-6 p-12 bg-[#244724]/50 border border-[#346534] rounded-xl text-center">
                   <span className="material-symbols-outlined text-white/40 text-8xl">construction</span>
                   <div>
                     <h2 className="text-white text-2xl font-bold mb-2">
-                      Activity type not yet implemented
+                      Coming Soon!
                     </h2>
-                    <p className="text-white/70">This activity type is coming soon!</p>
+                    <p className="text-white/70">This activity type is under development.</p>
                   </div>
                   <Link
                     href="/activities"

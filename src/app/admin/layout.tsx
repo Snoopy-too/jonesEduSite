@@ -6,7 +6,9 @@ import {
   GamepadIcon,
   Image,
   Settings,
-  LogOut
+  LogOut,
+  Users,
+  BarChart3
 } from "lucide-react"
 
 export default async function AdminLayout({
@@ -35,6 +37,12 @@ export default async function AdminLayout({
           </NavLink>
           <NavLink href="/admin/activities" icon={<GamepadIcon />}>
             Activities
+          </NavLink>
+          <NavLink href="/admin/classes" icon={<Users />}>
+            My Classes
+          </NavLink>
+          <NavLink href="/admin/analytics" icon={<BarChart3 />}>
+            Analytics
           </NavLink>
           <NavLink href="/admin/media" icon={<Image />}>
             Media Library
